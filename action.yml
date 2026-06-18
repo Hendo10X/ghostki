@@ -1,0 +1,47 @@
+name: 'Ghostki Wallets'
+description: 'Derive deterministic test wallets from a project seed and verify they have not drifted.'
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  seed:
+    description: 'Project seed mnemonic. Pass a repository secret, e.g. ${{ secrets.GHOSTKI_PROJECT_SEED }}.'
+    required: true
+  manifest:
+    description: 'Path to the accounts manifest.'
+    required: false
+    default: 'ghostki.json'
+  lock:
+    description: 'Path to the committed lockfile of expected addresses.'
+    required: false
+    default: 'ghostki.lock.json'
+  check:
+    description: 'When true, verify against the lockfile and fail on drift instead of writing.'
+    required: false
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.25'
+
+    - name: Build ghostki
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -o ghostki .
+
+    - name: Derive / verify wallets
+      shell: bash
+      env:
+        GHOSTKI_PROJECT_SEED: ${{ inputs.seed }}
+      run: |
+        BIN="${{ github.action_path }}/ghostki"
+        if [ "${{ inputs.check }}" = "true" ]; then
+          "$BIN" sync --check --manifest "${{ inputs.manifest }}" --lock "${{ inputs.lock }}"
+        else
+          "$BIN" sync --manifest "${{ inputs.manifest }}" --lock "${{ inputs.lock }}"
+        fi

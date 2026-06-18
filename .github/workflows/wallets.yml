@@ -1,0 +1,20 @@
+# Example: verify the project's deterministic wallet set hasn't drifted.
+# Add a repository secret named GHOSTKI_PROJECT_SEED (a BIP39 mnemonic).
+name: Wallets
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify-wallets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify deterministic wallets
+        uses: ./ # use this repo's action.yml; external repos: your-org/ghostki@v1
+        with:
+          seed: ${{ secrets.GHOSTKI_PROJECT_SEED }}
+          check: 'true'

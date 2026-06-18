@@ -1,0 +1,7 @@
+{
+  "accounts": [
+    { "label": "deployer" },
+    { "label": "alice" },
+    { "label": "bob" }
+  ]
+}

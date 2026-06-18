@@ -1,0 +1,11 @@
+# Secrets and burner state — never commit
+.env
+.ghostki/
+
+# Build artifacts
+/ghostki
+/ghostki.exe
+/ghostki-guest
+
+# Local agent / editor state
+.claude/
