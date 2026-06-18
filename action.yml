@@ -6,7 +6,7 @@ branding:
 
 inputs:
   seed:
-    description: 'Project seed mnemonic. Pass a repository secret, e.g. ${{ secrets.GHOSTKI_PROJECT_SEED }}.'
+    description: 'Project seed mnemonic. Pass a repository secret, e.g. secrets.GHOSTKI_PROJECT_SEED.'
     required: true
   manifest:
     description: 'Path to the accounts manifest.'
