@@ -250,7 +250,7 @@ func cmdSync(args []string) error {
 	if *check {
 		existing, err := fixtures.LoadLock(*lockPath)
 		if err != nil {
-			return fmt.Errorf("--check needs an existing %s: %w", *lockPath, err)
+			return fmt.Errorf("no lockfile at %s — run `ghostki sync` locally (with the same seed as your CI secret) and commit %s, then --check can verify against it", *lockPath, *lockPath)
 		}
 		if err := existing.Verify(res.lock); err != nil {
 			return err

@@ -1,5 +1,13 @@
-# Example: verify the project's deterministic wallet set hasn't drifted.
-# Add a repository secret named GHOSTKI_PROJECT_SEED (a BIP39 mnemonic).
+# Verify the project's deterministic wallet set hasn't drifted.
+#
+# This job is READ-ONLY: it never generates or commits the lockfile. You create
+# ghostki.lock.json once locally (`ghostki sync`) and commit it; CI only checks
+# that the seed still reproduces those exact addresses.
+#
+# Setup:
+#   1. Add a repository secret GHOSTKI_PROJECT_SEED (a BIP-39 mnemonic).
+#   2. Locally, with the same seed, run `ghostki sync` and commit
+#      ghostki.json + ghostki.lock.json.
 name: Wallets
 
 on:
@@ -13,8 +21,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify deterministic wallets
-        uses: ./ # use this repo's action.yml; external repos: your-org/ghostki@v1
+      - name: Ensure seed secret is set
+        env:
+          SEED: ${{ secrets.GHOSTKI_PROJECT_SEED }}
+        run: |
+          if [ -z "$SEED" ]; then
+            echo "::error::Repository secret GHOSTKI_PROJECT_SEED is not set (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+
+      - name: Verify deterministic wallets (read-only)
+        uses: ./ # this repo's action.yml; external repos: your-org/ghostki@v1
         with:
           seed: ${{ secrets.GHOSTKI_PROJECT_SEED }}
           check: 'true'
